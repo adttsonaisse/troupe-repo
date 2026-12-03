@@ -128,10 +128,13 @@ jobs:
           text, n_ver = re.subn(r"^pkgver=.*$", f"pkgver={version}", text, count=1, flags=re.M)
           text, n_rel = re.subn(r"^pkgrel=.*$", "pkgrel=1", text, count=1, flags=re.M)
 
+          pkgver_var = "$" + "{pkgver}"
+          pkgname_var = "$" + "{pkgname}"
+
           new_source = (
               "source=(\n"
-              f'  "Troupe_${{pkgver}}_amd64.deb::{url}"\n'
-              f'  "${{pkgname}}-${{pkgver}}-LICENSE::{license_url}"\n'
+              f'  "Troupe_{pkgver_var}_amd64.deb::{url}"\n'
+              f'  "{pkgname_var}-{pkgver_var}-LICENSE::{license_url}"\n'
               ")"
           )
           new_sums = (
