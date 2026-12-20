@@ -28,8 +28,8 @@ optdepends=(
 options=('!strip' '!debug')
 noextract=("Troupe_${pkgver}_amd64.deb")
 source=(
-  "Troupe_${pkgver}_amd64.deb::https://github.com/gnoviawan/troupe/releases/download/v${pkgver}/Troupe_${pkgver}_amd64.deb"
-  "${pkgname}-${pkgver}-LICENSE::https://raw.githubusercontent.com/gnoviawan/troupe/v${pkgver}/LICENSE"
+  "Troupe_${pkgver}_amd64.deb::https://github.com/gnoviawan/troupe/releases/download/v0.7.0/Troupe_0.7.0_amd64.deb"
+  "${pkgname}-${pkgver}-LICENSE::https://raw.githubusercontent.com/gnoviawan/troupe/v0.7.0/LICENSE"
 )
 sha256sums=(
   '37c77b95cf10fee8f5276ed3fab545dcb7d31952350e48dfd69927cb759bf330'
