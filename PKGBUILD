@@ -2,7 +2,7 @@
 # Repack dari .deb resmi upstream. Tidak memakai debtap dan tidak build dari source.
 
 pkgname=troupe-bin
-pkgver=0.6.0
+pkgver=0.7.0
 pkgrel=1
 pkgdesc='Run every coding agent from one desktop app (repack dari .deb resmi Troupe)'
 arch=('x86_64')
@@ -32,7 +32,7 @@ source=(
   "${pkgname}-${pkgver}-LICENSE::https://raw.githubusercontent.com/gnoviawan/troupe/v${pkgver}/LICENSE"
 )
 sha256sums=(
-  'bb1a716b43600c22436246492a2c027258516e3ba4d48389684f5e0872cf5bdd'
+  '37c77b95cf10fee8f5276ed3fab545dcb7d31952350e48dfd69927cb759bf330'
   '5419d54df211bc159127a8181bd685de8796582822c629ba382ca93601ff4435'
 )
 
@@ -67,6 +67,9 @@ package() {
 
   # .desktop dan aset data tidak boleh executable
   find "$pkgdir" -type f \( -name '*.desktop' -o -name '*.png' -o -name '*.svg' -o -name '*.json' -o -name '*.ico' \) -exec chmod 644 {} +
+
+  # Hilangkan write bit untuk group/other pada non-symlink
+  find "$pkgdir" ! -type l -exec chmod go-w {} +
 
   # Entry point di /usr/bin dan bundled rg wajib executable
   if [[ -d "$pkgdir/usr/bin" ]]; then

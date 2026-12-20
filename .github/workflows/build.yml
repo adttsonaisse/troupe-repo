@@ -40,8 +40,19 @@ jobs:
         run: |
           set -euo pipefail
 
-          # releases/latest otomatis hanya mengambil rilis stable (mengabaikan prerelease/nightly)
-          gh api "repos/${UPSTREAM}/releases/latest" > latest.json
+          # Ambil rilis stable desktop terbaru (abaikan draft, prerelease, nightly/beta/alpha/rc/android/mobile)
+          gh api "repos/${UPSTREAM}/releases?per_page=20" | jq '
+            [ .[]
+              | select(.draft == false and .prerelease == false)
+              | select((.tag_name | test("(nightly|beta|alpha|rc|android|mobile)"; "i")) | not)
+              | select([.assets[].name | select(test("^Troupe_.*_amd64[.]deb$"))] | length > 0)
+            ] | first // empty
+          ' > latest.json
+
+          if [[ ! -s latest.json || "$(cat latest.json)" == "null" ]]; then
+            echo "::error::Tidak ditemukan rilis stable dengan asset Troupe_*_amd64.deb di ${UPSTREAM}"
+            exit 1
+          fi
 
           tag=$(jq -r '.tag_name' latest.json)
           deb=$(jq -r '[.assets[].name | select(test("^Troupe_.*_amd64[.]deb$"))] | first // empty' latest.json)
@@ -73,11 +84,15 @@ jobs:
           # Self-healing: kalau PKGBUILD sudah versi terbaru tetapi asset atau entri DB
           # belum pernah terbit di release "repo", tetap lanjut build.
           published=false
+          current_re="${current//./\\.}"
           if assets_json=$(gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --json assets 2>/dev/null); then
-            if jq -r '.assets[].name' <<< "$assets_json" | grep -qE "^troupe-bin-${current}-[0-9]+-.*\.pkg\.tar\.zst$"; then
+            assets_list=$(jq -r '.assets[].name' <<< "$assets_json")
+            if grep -qE "^troupe-bin-${current_re}-[0-9]+-.*\.pkg\.tar\.zst$" <<< "$assets_list"; then
               db_url=$(jq -r --arg n "${REPO_NAME}.db.tar.gz" '.assets[] | select(.name == $n) | .url // empty' <<< "$assets_json")
-              if [[ -n "$db_url" ]] && curl -fsSL --retry 3 "$db_url" | tar -tzf - | grep -qE "^troupe-bin-${current}-[0-9]+/desc$"; then
-                published=true
+              if [[ -n "$db_url" ]]; then
+                if db_list=$(curl -fsSL --retry 3 "$db_url" | tar -tzf - 2>/dev/null) && grep -qE "^troupe-bin-${current_re}-[0-9]+/desc$" <<< "$db_list"; then
+                  published=true
+                fi
               fi
             fi
           fi

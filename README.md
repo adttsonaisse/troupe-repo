@@ -6,7 +6,7 @@ Paket ini dibuat dengan mengemas ulang file `.deb` resmi (`Troupe_<ver>_amd64.de
 
 Satu workflow GitHub Actions berjalan setiap 4 jam (dan bisa dipicu manual lewat **Actions -> Build & publish troupe-repo -> Run workflow**):
 
-1. cek rilis stable terbaru upstream lewat GitHub API (`releases/latest`, mengabaikan prerelease/nightly);
+1. cek rilis stable desktop terbaru upstream lewat GitHub API (`releases`, mengabaikan draft, prerelease, nightly, serta rilis mobile/non-desktop tanpa `Troupe_*_amd64.deb`);
 2. kalau versinya berubah (atau asset/DB belum terbit), perbarui `pkgver`, `source`, dan `sha256sums` di `PKGBUILD`;
 3. build di container `archlinux:base-devel` sebagai user non-root;
 4. buat database `pacman` dengan `repo-add`;
